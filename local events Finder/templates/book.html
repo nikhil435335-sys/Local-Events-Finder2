@@ -1,0 +1,328 @@
+{% extends "base.html" %}
+
+{% block title %}Book Event - EventHub{% endblock %}
+
+{% block extra_css %}
+<style>
+    .booking-page {
+        padding: 2rem;
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+
+    .booking-layout {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+    }
+
+    .event-details-card {
+        background: var(--card-bg);
+        border-radius: 20px;
+        overflow: hidden;
+        border: 1px solid var(--border-color);
+    }
+
+    .event-image {
+        width: 100%;
+        height: 250px;
+        object-fit: cover;
+    }
+
+    .event-info {
+        padding: 1.5rem;
+    }
+
+    .event-category {
+        display: inline-block;
+        background: var(--accent);
+        color: white;
+        padding: 0.3rem 1rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        margin-bottom: 1rem;
+    }
+
+    .event-title {
+        font-size: 1.8rem;
+        margin-bottom: 1rem;
+    }
+
+    .event-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 0.8rem;
+    }
+
+    .event-meta-item {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        color: var(--text-secondary);
+    }
+
+    .event-meta-item i {
+        color: var(--accent);
+        width: 20px;
+    }
+
+    .event-description {
+        margin-top: 1.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--border-color);
+        color: var(--text-secondary);
+        line-height: 1.7;
+    }
+
+    /* Booking Form */
+    .booking-form-card {
+        background: var(--card-bg);
+        padding: 2rem;
+        border-radius: 20px;
+        border: 1px solid var(--border-color);
+    }
+
+    .booking-form-card h2 {
+        font-size: 1.5rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .user-info {
+        background: var(--secondary);
+        padding: 1rem;
+        border-radius: 10px;
+        margin-bottom: 1.5rem;
+    }
+
+    .user-info p {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--text-secondary);
+    }
+
+    .user-info strong {
+        color: var(--text-primary);
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 500;
+        color: var(--text-secondary);
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 0.9rem 1rem;
+        border: 2px solid var(--border-color);
+        border-radius: 10px;
+        background: var(--secondary);
+        color: var(--text-primary);
+        font-size: 1rem;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--accent);
+    }
+
+    .ticket-selector {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .ticket-selector button {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        border: 2px solid var(--border-color);
+        background: var(--secondary);
+        color: var(--text-primary);
+        font-size: 1.2rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .ticket-selector button:hover {
+        border-color: var(--accent);
+        background: var(--accent);
+    }
+
+    .ticket-selector input {
+        width: 80px;
+        text-align: center;
+        font-size: 1.2rem;
+        font-weight: 600;
+    }
+
+    .price-summary {
+        background: var(--secondary);
+        padding: 1.5rem;
+        border-radius: 10px;
+        margin: 1.5rem 0;
+    }
+
+    .price-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 0.5rem;
+        color: var(--text-secondary);
+    }
+
+    .price-total {
+        display: flex;
+        justify-content: space-between;
+        padding-top: 1rem;
+        border-top: 1px solid var(--border-color);
+        font-size: 1.3rem;
+        font-weight: 600;
+    }
+
+    .price-total span:last-child {
+        color: var(--accent);
+    }
+
+    .book-btn {
+        width: 100%;
+        padding: 1rem;
+        font-size: 1.1rem;
+    }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--text-secondary);
+        margin-bottom: 1.5rem;
+    }
+
+    .back-link:hover {
+        color: var(--accent);
+    }
+
+    @media (max-width: 768px) {
+        .booking-layout {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="booking-page">
+    <a href="{{ url_for('events') }}" class="back-link">
+        <i class="fas fa-arrow-left"></i> Back to Events
+    </a>
+
+    <div class="booking-layout">
+        <!-- Event Details -->
+        <div class="event-details-card">
+            <img src="{{ event.image_url or 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=800' }}" alt="{{ event.title }}" class="event-image">
+            <div class="event-info">
+                <span class="event-category">{{ event.category }}</span>
+                <h1 class="event-title">{{ event.title }}</h1>
+                <div class="event-meta">
+                    <div class="event-meta-item">
+                        <i class="fas fa-calendar"></i>
+                        <span>{{ event.date }}</span>
+                    </div>
+                    <div class="event-meta-item">
+                        <i class="fas fa-clock"></i>
+                        <span>{{ event.time }}</span>
+                    </div>
+                    <div class="event-meta-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>{{ event.location }}</span>
+                    </div>
+                    <div class="event-meta-item">
+                        <i class="fas fa-users"></i>
+                        <span>{{ event.capacity }} people capacity</span>
+                    </div>
+                </div>
+                <p class="event-description">{{ event.description }}</p>
+            </div>
+        </div>
+
+        <!-- Booking Form -->
+        <div class="booking-form-card">
+            <h2><i class="fas fa-ticket-alt"></i> Book Tickets</h2>
+            
+            <div class="user-info">
+                <p><i class="fas fa-user"></i> <strong>Name:</strong> {{ current_user.name }}</p>
+                <p><i class="fas fa-envelope"></i> <strong>Email:</strong> {{ current_user.email }}</p>
+            </div>
+
+            <form method="POST" action="{{ url_for('book', event_id=event.id) }}">
+                <div class="form-group">
+                    <label>Number of Tickets</label>
+                    <div class="ticket-selector">
+                        <button type="button" onclick="updateTickets(-1)">-</button>
+                        <input type="number" id="tickets" name="tickets" value="1" min="1" max="{{ event.capacity }}" onchange="updatePrice()" readonly>
+                        <button type="button" onclick="updateTickets(1)">+</button>
+                    </div>
+                    <p style="margin-top: 0.5rem; color: var(--text-secondary); font-size: 0.9rem;">
+                        Max {{ event.capacity }} tickets per booking
+                    </p>
+                </div>
+
+                <div class="price-summary">
+                    <div class="price-row">
+                        <span>Price per ticket</span>
+                        <span>{% if event.price > 0 %}${{ "%.2f"|format(event.price) }}{% else %}Free{% endif %}</span>
+                    </div>
+                    <div class="price-row">
+                        <span>Number of tickets</span>
+                        <span id="ticket-count">1</span>
+                    </div>
+                    <div class="price-total">
+                        <span>Total</span>
+                        <span id="total-price">{% if event.price > 0 %}${{ "%.2f"|format(event.price) }}{% else %}Free{% endif %}</span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-success book-btn">
+                    <i class="fas fa-check-circle"></i> Confirm Booking
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    const eventPrice = {{ event.price }};
+    const maxTickets = {{ event.capacity }};
+    let currentTickets = 1;
+
+    function updateTickets(delta) {
+        const input = document.getElementById('tickets');
+        currentTickets = Math.max(1, Math.min(maxTickets, currentTickets + delta));
+        input.value = currentTickets;
+        updatePrice();
+    }
+
+    function updatePrice() {
+        const input = document.getElementById('tickets');
+        currentTickets = Math.max(1, Math.min(maxTickets, parseInt(input.value) || 1));
+        input.value = currentTickets;
+        
+        document.getElementById('ticket-count').textContent = currentTickets;
+        
+        if (eventPrice > 0) {
+            const total = (currentTickets * eventPrice).toFixed(2);
+            document.getElementById('total-price').textContent = '$' + total;
+        } else {
+            document.getElementById('total-price').textContent = 'Free';
+        }
+    }
+</script>
+{% endblock %}

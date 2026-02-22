@@ -1,0 +1,254 @@
+{% extends "base.html" %}
+
+{% block title %}My Bookings - EventHub{% endblock %}
+
+{% block extra_css %}
+<style>
+    .bookings-page {
+        padding: 2rem;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .page-header {
+        margin-bottom: 2rem;
+    }
+
+    .page-header h1 {
+        font-size: 2.5rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .page-header p {
+        color: var(--text-secondary);
+    }
+
+    .bookings-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .booking-card {
+        background: var(--card-bg);
+        border-radius: 20px;
+        overflow: hidden;
+        border: 1px solid var(--border-color);
+        display: grid;
+        grid-template-columns: 200px 1fr auto;
+        transition: transform 0.3s ease;
+    }
+
+    .booking-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .booking-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .booking-info {
+        padding: 1.5rem;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .booking-category {
+        display: inline-block;
+        background: var(--accent);
+        color: white;
+        padding: 0.2rem 0.8rem;
+        border-radius: 15px;
+        font-size: 0.75rem;
+        margin-bottom: 0.5rem;
+        width: fit-content;
+    }
+
+    .booking-title {
+        font-size: 1.3rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .booking-meta {
+        display: flex;
+        gap: 1.5rem;
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .booking-meta span {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+
+    .booking-meta i {
+        color: var(--accent);
+    }
+
+    .booking-details {
+        margin-top: auto;
+        padding-top: 1rem;
+        border-top: 1px solid var(--border-color);
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.9rem;
+    }
+
+    .booking-details span {
+        color: var(--text-secondary);
+    }
+
+    .booking-details strong {
+        color: var(--text-primary);
+    }
+
+    /* Booking Actions */
+    .booking-actions {
+        padding: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: flex-end;
+        gap: 1rem;
+    }
+
+    .status-badge {
+        padding: 0.4rem 1rem;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+
+    .status-badge.confirmed {
+        background: rgba(0, 217, 165, 0.2);
+        color: var(--success);
+    }
+
+    .status-badge.cancelled {
+        background: rgba(233, 69, 96, 0.2);
+        color: var(--accent);
+    }
+
+    .status-badge.pending {
+        background: rgba(255, 193, 7, 0.2);
+        color: #ffc107;
+    }
+
+    .booking-price {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--accent);
+    }
+
+    .cancel-btn {
+        padding: 0.6rem 1.2rem;
+        font-size: 0.9rem;
+        background: transparent;
+        border: 2px solid var(--accent);
+        color: var(--accent);
+    }
+
+    .cancel-btn:hover {
+        background: var(--accent);
+        color: white;
+    }
+
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        background: var(--card-bg);
+        border-radius: 20px;
+        border: 1px solid var(--border-color);
+    }
+
+    .empty-state i {
+        font-size: 4rem;
+        color: var(--text-secondary);
+        margin-bottom: 1rem;
+    }
+
+    .empty-state h3 {
+        margin-bottom: 0.5rem;
+    }
+
+    .empty-state p {
+        color: var(--text-secondary);
+        margin-bottom: 1.5rem;
+    }
+
+    @media (max-width: 768px) {
+        .booking-card {
+            grid-template-columns: 1fr;
+        }
+
+        .booking-image {
+            height: 180px;
+        }
+
+        .booking-actions {
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 0;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="bookings-page">
+    <div class="page-header">
+        <h1>My Bookings</h1>
+        <p>View and manage your event tickets</p>
+    </div>
+
+    {% if bookings %}
+    <div class="bookings-list">
+        {% for booking in bookings %}
+        <div class="booking-card">
+            <img src="{{ booking.image_url or 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=800' }}" alt="{{ booking.title }}" class="booking-image">
+            
+            <div class="booking-info">
+                <span class="booking-category">Event</span>
+                <h3 class="booking-title">{{ booking.title }}</h3>
+                <div class="booking-meta">
+                    <span><i class="fas fa-calendar"></i> {{ booking.date }}</span>
+                    <span><i class="fas fa-clock"></i> {{ booking.time }}</span>
+                    <span><i class="fas fa-map-marker-alt"></i> {{ booking.location }}</span>
+                </div>
+                <div class="booking-details">
+                    <span><i class="fas fa-ticket-alt"></i> <strong>{{ booking.tickets }}</strong> ticket(s)</span>
+                    <span>Booked on {{ booking.created_at.split(' ')[0] }}</span>
+                </div>
+            </div>
+
+            <div class="booking-actions">
+                <span class="status-badge {{ booking.status }}">{{ booking.status|capitalize }}</span>
+                <span class="booking-price">{% if booking.total_price > 0 %}${{ "%.2f"|format(booking.total_price) }}{% else %}Free{% endif %}</span>
+                {% if booking.status == 'confirmed' %}
+                <form method="POST" action="{{ url_for('cancel_booking', booking_id=booking.id) }}">
+                    <button type="submit" class="btn cancel-btn" onclick="return confirm('Are you sure you want to cancel this booking?')">
+                        <i class="fas fa-times"></i> Cancel
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-ticket-alt"></i>
+        <h3>No Bookings Yet</h3>
+        <p>You haven't booked any events yet. Start exploring!</p>
+        <a href="{{ url_for('events') }}" class="btn btn-primary">Browse Events</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
